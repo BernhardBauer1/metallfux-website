@@ -66,11 +66,11 @@ def header(active=None, area=None, home=False):
         return f'''<li class="nav-item{act}"><button class="nav-link" type="button" aria-expanded="false" aria-controls="dd-{a}">{ad['nav']}{CHEV}</button>
 <div class="dropdown" id="dd-{a}">{items}<a class="all" href="{ad['slug']}.html"><span>Alles für den {ad['nav']} {ARROW}</span></a></div></li>'''
     cur = lambda k: ' aria-current="page"' if active == k else ''
-    logo_w = '<img class="logo-w" src="img/logo-weiss.png" alt="" width="221" height="22">' if home else ''
+    logo_w = '<img class="logo-w" src="img/logo-weiss.png" alt="" width="225" height="20">' if home else ''
     return f'''<header class="site-header{' is-home' if home else ''}">
 <div class="scroll-progress" aria-hidden="true"></div>
 <div class="wrap header-inner">
-<a class="logo" href="index.html" aria-label="METALLFUX Startseite"><img class="logo-d" src="img/logo-dunkel.png" alt="METALLFUX" width="221" height="22">{logo_w}</a>
+<a class="logo" href="index.html" aria-label="METALLFUX Startseite"><img class="logo-d" src="img/logo-dunkel.png" alt="METALLFUX" width="225" height="20">{logo_w}</a>
 <nav class="nav" id="nav" aria-label="Hauptmenü">
 <ul>
 {drop('innen')}
@@ -98,7 +98,7 @@ def footer():
 <div class="wrap">
 <div class="footer-grid">
 <div>
-<a class="footer-logo" href="index.html" aria-label="METALLFUX Startseite"><img src="img/logo-weiss.png" alt="METALLFUX" width="201" height="20"></a>
+<a class="footer-logo" href="index.html" aria-label="METALLFUX Startseite"><img src="img/logo-weiss.png" alt="METALLFUX" width="202" height="18"></a>
 <address>{SITE['firma']}<br>{SITE['strasse']}<br>{SITE['ort']}</address>
 <div><a href="tel:{SITE['tel_link']}">{SITE['tel']}</a><br><a href="mailto:{SITE['mail']}">{SITE['mail']}</a></div>
 <div class="hint" style="color:var(--on-dark-muted)">Einsatzgebiet: {SITE['gebiet']}</div>
