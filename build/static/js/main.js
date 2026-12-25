@@ -4,6 +4,35 @@
   /* Neue Seite immer oben öffnen (die Vorschau behält sonst die alte Scrollposition) */
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (!location.hash) { window.scrollTo(0, 0); window.addEventListener('load', function () { if (!location.hash) window.scrollTo(0, 0); }); }
+  /* Besuchsstatistik: anonym, ohne Cookies, nur an den eigenen Server (plan.metallfux-wien.at), siehe Datenschutz.
+     Eigene Besuche nicht zählen: einmal www.metallfux-wien.at/?nicht-zaehlen öffnen (zurück mit ?zaehlen). */
+  var zaehlen = (function () {
+    if (!/(^|\.)metallfux-wien\.at$/.test(location.hostname)) return function () {};
+    try {
+      if (/[?&]nicht-zaehlen(=|&|$)/.test(location.search)) localStorage.setItem('mfx-nicht-zaehlen', '1');
+      if (/[?&]zaehlen(=|&|$)/.test(location.search)) localStorage.removeItem('mfx-nicht-zaehlen');
+      if (localStorage.getItem('mfx-nicht-zaehlen')) return function () {};
+    } catch (e) {}
+    if (navigator.globalPrivacyControl === true) return function () {};
+    var q = location.search.replace(/^\?/, '').split('&').filter(function (x) { return /^(utm_[a-z]+|gclid|gbraid|wbraid|msclkid|fbclid)=/.test(x); }).join('&');
+    var ziel = 'https://plan.metallfux-wien.at/besuch.php';
+    return function (art) {
+      var d = JSON.stringify({ a: art, s: location.pathname, r: document.referrer || '', q: q, w: window.innerWidth || 0, ti: document.title });
+      try {
+        if (navigator.sendBeacon && navigator.sendBeacon(ziel, new Blob([d], { type: 'text/plain' }))) return;
+        fetch(ziel, { method: 'POST', body: d, mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' } });
+      } catch (e) {}
+    };
+  })();
+  zaehlen('seite');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]'); if (!a) return;
+    var h = a.getAttribute('href') || '';
+    if (/^tel:/i.test(h)) zaehlen('anruf');
+    else if (/^mailto:/i.test(h)) zaehlen('mail');
+    else if (/wa\.me\/|whatsapp/i.test(h)) zaehlen('whatsapp');
+  }, true);
+
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* Mobilmenü */
@@ -166,6 +195,7 @@
         .then(function (res) {
           if (res && res.ok) {
             status.className = 'form-status ok';
+            zaehlen('anfrage');
             status.textContent = 'Danke! Ihre Anfrage ist bei uns angekommen. Wir melden uns in der Regel innerhalb von zwei Werktagen.';
             form.reset();
           } else {
@@ -260,6 +290,7 @@
         .then(function (res) {
           if (res && res.ok) {
             tstatus.className = 'form-status ok';
+            zaehlen('termin');
             tstatus.textContent = 'Danke! Ihre Terminanfrage ist bei uns angekommen. Sie bekommen innerhalb von 12 Stunden eine Bestätigung.';
             tform.querySelectorAll('.field, .fields, .consent, button[type=submit]').forEach(function (el) { el.hidden = true; });
           } else {
